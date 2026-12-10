@@ -1,0 +1,176 @@
+.certificates__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-btn {
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  background: var(--surface-1);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.filter-btn.is-active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #0B0C0E;
+  font-weight: 700;
+}
+
+.certificates__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.cert-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cert-card__preview-btn {
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #0B0C0E;
+}
+
+.cert-card__thumb {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+}
+
+.cert-card__pdf-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 130px;
+  background: var(--surface-2);
+  border: 1px dashed var(--border-medium);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.cert-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  text-transform: uppercase;
+}
+
+.cert-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--accent-support);
+}
+
+.cert-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: auto;
+}
+
+.cert-card__btn {
+  flex: 1 1 120px;
+}
+
+/* Modal ampliado */
+.cert-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(5, 6, 8, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.cert-modal__dialog {
+  width: min(100%, 860px);
+  max-height: 90svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cert-modal__close {
+  min-height: 36px;
+  padding: 0.25rem 0.75rem;
+  background: var(--accent-alert);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.cert-modal__body {
+  overflow-y: auto;
+  display: grid;
+  gap: 1rem;
+}
+
+.cert-modal__info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--accent-primary);
+}
+
+.cert-modal__media {
+  background: #08090B;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.cert-modal__img {
+  width: 100%;
+  max-height: 60svh;
+  object-fit: contain;
+  margin-inline: auto;
+}
+
+.cert-modal__pdf {
+  width: 100%;
+  height: 60svh;
+  border: 0;
+}
+
+.cert-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .certificates__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .certificates__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,79 @@
+.courses__groups {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.retro-window__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.courses__institution {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+}
+
+.courses__count {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent-primary);
+  white-space: nowrap;
+}
+
+.courses__list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.courses__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.courses__name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.courses__period {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--accent-support);
+}
+
+@media (min-width: 768px) {
+  .courses__item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .courses__period {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) {
+  .courses__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .courses__group:last-child {
+    grid-column: 1 / -1;
+  }
+}
