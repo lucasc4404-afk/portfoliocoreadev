@@ -177,9 +177,14 @@
 }
 
 .navbar__link:hover,
-.navbar__link:focus-visible {
+.navbar__link:focus-visible,
+.navbar__link.is-active {
   color: var(--accent-primary);
   background: var(--accent-primary-soft);
+}
+
+.navbar__link.is-active {
+  box-shadow: inset 0 -2px 0 var(--accent-primary);
 }
 
 @media (min-width: 1200px) {

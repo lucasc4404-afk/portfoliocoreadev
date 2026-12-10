@@ -4,7 +4,7 @@ import { buildPublicUrl } from '../utils/dataLoader';
 import { GitHubIcon, LinkedInIcon, PixelIcon } from './PixelIcons';
 import './ContactSection.css';
 
-export default function ContactSection() {
+export default function ContactSection({ onNavigate }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -113,7 +113,16 @@ export default function ContactSection() {
           <p>
             © {new Date().getFullYear()} {PROFILE.nome} • {PROFILE.cidade}
           </p>
-          <a href="#inicio" className="site-footer__top">
+          <a
+            href="#inicio"
+            className="site-footer__top"
+            onClick={(event) => {
+              event.preventDefault();
+              if (typeof onNavigate === 'function') {
+                onNavigate('inicio');
+              }
+            }}
+          >
             Voltar ao topo ↑
           </a>
         </footer>

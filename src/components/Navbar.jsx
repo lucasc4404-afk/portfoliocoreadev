@@ -1,20 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import './Navbar.css';
 
-const NAV_LINKS = [
-  { id: 'inicio', label: 'Início' },
-  { id: 'sobre', label: 'Sobre' },
-  { id: 'experiencia', label: 'Experiência' },
-  { id: 'educacao', label: 'Formação' },
-  { id: 'futuro', label: 'Futuro' },
-  { id: 'cursos', label: 'Cursos' },
-  { id: 'certificados', label: 'Certificados' },
-  { id: 'eventos', label: 'Eventos' },
-  { id: 'projetos', label: 'Projetos' },
-  { id: 'contato', label: 'Contato' },
+export const NAV_LINKS = [
+  { id: 'inicio', label: 'Início', level: 'INÍCIO' },
+  { id: 'sobre', label: 'Sobre', level: 'LEVEL 01' },
+  { id: 'experiencia', label: 'Experiência', level: 'LEVEL 02' },
+  { id: 'educacao', label: 'Formação', level: 'LEVEL 03' },
+  { id: 'futuro', label: 'Futuro', level: 'LEVEL 04' },
+  { id: 'cursos', label: 'Cursos', level: 'LEVEL 05' },
+  { id: 'certificados', label: 'Certificados', level: 'LEVEL 06' },
+  { id: 'eventos', label: 'Eventos', level: 'LEVEL 07' },
+  { id: 'projetos', label: 'Projetos', level: 'LEVEL 08' },
+  { id: 'contato', label: 'Contato', level: 'FINAL' },
 ];
 
-export default function Navbar({ activeLevel, progressRef }) {
+export default function Navbar({
+  activeLevel,
+  activeSection,
+  onNavigate,
+  progressRef,
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -27,8 +32,12 @@ export default function Navbar({ activeLevel, progressRef }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const handleLinkClick = () => {
+  const handleLinkClick = (event, id) => {
+    event.preventDefault();
     setMenuOpen(false);
+    if (typeof onNavigate === 'function') {
+      onNavigate(id);
+    }
   };
 
   return (
@@ -38,7 +47,11 @@ export default function Navbar({ activeLevel, progressRef }) {
       </div>
 
       <div className="container navbar__inner">
-        <a href="#inicio" className="navbar__brand" onClick={handleLinkClick}>
+        <a
+          href="#inicio"
+          className="navbar__brand"
+          onClick={(event) => handleLinkClick(event, 'inicio')}
+        >
           <span className="navbar__brand-mark" aria-hidden="true">
             LC
           </span>
@@ -72,17 +85,21 @@ export default function Navbar({ activeLevel, progressRef }) {
           aria-label="Navegação principal"
         >
           <ul className="navbar__list">
-            {NAV_LINKS.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  className="navbar__link"
-                  onClick={handleLinkClick}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    className={`navbar__link ${isActive ? 'is-active' : ''}`}
+                    aria-current={isActive ? 'location' : undefined}
+                    onClick={(event) => handleLinkClick(event, item.id)}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       </div>

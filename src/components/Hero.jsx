@@ -4,7 +4,7 @@ import { buildPublicUrl } from '../utils/dataLoader';
 import { GitHubIcon, LinkedInIcon, PixelIcon } from './PixelIcons';
 import './Hero.css';
 
-export default function Hero({ onStartClick }) {
+export default function Hero({ onNavigate }) {
   const [selectedQuestion, setSelectedQuestion] = useState(CONSOLE_QUESTIONS[0]);
   const [typedAnswer, setTypedAnswer] = useState(CONSOLE_QUESTIONS[0].answer);
   const [isTyping, setIsTyping] = useState(false);
@@ -72,13 +72,27 @@ export default function Hero({ onStartClick }) {
             <a
               href="#sobre"
               className="btn btn--primary btn--pixel hero__start-btn"
-              onClick={onStartClick}
+              onClick={(event) => {
+                event.preventDefault();
+                if (typeof onNavigate === 'function') {
+                  onNavigate('sobre', { isStart: true });
+                }
+              }}
             >
               <PixelIcon name="gamepad" size={20} />
               <span>START</span>
             </a>
 
-            <a href="#contato" className="btn btn--ghost">
+            <a
+              href="#contato"
+              className="btn btn--ghost"
+              onClick={(event) => {
+                event.preventDefault();
+                if (typeof onNavigate === 'function') {
+                  onNavigate('contato');
+                }
+              }}
+            >
               Falar comigo
             </a>
 

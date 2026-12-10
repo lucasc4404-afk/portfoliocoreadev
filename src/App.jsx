@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { useGSAP } from '@gsap/react';
 
-import Navbar from './components/Navbar';
+import Navbar, { NAV_LINKS } from './components/Navbar';
 import Hero from './components/Hero';
 import AboutPlayer from './components/AboutPlayer';
 import ExperienceTimeline from './components/ExperienceTimeline';
@@ -16,13 +17,19 @@ import ProjectsSection from './components/ProjectsSection';
 import ContactSection from './components/ContactSection';
 import { fetchJsonSafe } from './utils/dataLoader';
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, useGSAP);
 
 export default function App() {
   const appRef = useRef(null);
   const progressRef = useRef(null);
+  const transitionRef = useRef(null);
+  const sweepRef = useRef(null);
+  const hudRef = useRef(null);
+  const navTimelineRef = useRef(null);
 
   const [activeLevel, setActiveLevel] = useState('INÍCIO');
+  const [activeSection, setActiveSection] = useState('inicio');
+  const [transitionLabel, setTransitionLabel] = useState('INÍCIO');
   const [futureData, setFutureData] = useState(null);
   const [certificates, setCertificates] = useState([]);
   const [events, setEvents] = useState([]);
@@ -90,16 +97,23 @@ export default function App() {
         });
       }
 
-      // Indicador de LEVEL atual conforme rolagem
+      // Indicador de LEVEL e link ativo do menu conforme rolagem
       const sections = gsap.utils.toArray('section[data-level]');
       sections.forEach((sec) => {
         const levelName = sec.getAttribute('data-level') || 'INÍCIO';
+        const secId = sec.getAttribute('id') || 'inicio';
         ScrollTrigger.create({
           trigger: sec,
           start: 'top 45%',
           end: 'bottom 45%',
-          onEnter: () => setActiveLevel(levelName),
-          onEnterBack: () => setActiveLevel(levelName),
+          onEnter: () => {
+            setActiveLevel(levelName);
+            setActiveSection(secId);
+          },
+          onEnterBack: () => {
+            setActiveLevel(levelName);
+            setActiveSection(secId);
+          },
         });
       });
 
@@ -147,7 +161,7 @@ export default function App() {
           });
         });
 
-        // Parallax na abertura entre nome, avatar e console
+        // Parallax na abertura entre nome e console
         gsap.to('.hero__intro', {
           y: -26,
           ease: 'none',
@@ -170,7 +184,7 @@ export default function App() {
           },
         });
 
-        // Movimento sutil do personagem ao rolar nas seções onde aparece
+        // Movimento sutil do personagem ao rolar
         gsap.to('.about__avatar', {
           y: -14,
           ease: 'none',
@@ -202,7 +216,7 @@ export default function App() {
           );
         });
 
-        // Grupos em cascata (foco, roteiro, cursos)
+        // Grupos em cascata (foco e cursos)
         gsap.utils.toArray('.stagger-group').forEach((group) => {
           const items = group.querySelectorAll('.stagger-item');
           if (!items.length) return;
@@ -398,28 +412,113 @@ export default function App() {
 
       return () => mm.revert();
     },
-    { scope: appRef, dependencies: [jsonReady, projectsReady], revertOnUpdate: true }
+    {
+      scope: appRef,
+      dependencies: [jsonReady, projectsReady],
+      revertOnUpdate: true,
+    }
   );
 
-  // Entrada do personagem ao clicar no botão START
-  const handleStartClick = contextSafe(() => {
+  // Navegação e transição GSAP ao clicar em qualquer item do menu ou CTA
+  const navigateToSection = contextSafe((sectionId, options = {}) => {
+    const targetEl = document.getElementById(sectionId);
+    if (!targetEl) return;
+
+    const navMeta = NAV_LINKS.find((item) => item.id === sectionId);
+    const levelLabel = navMeta
+      ? `${navMeta.level} // ${navMeta.label}`
+      : sectionId.toUpperCase();
+
+    setActiveSection(sectionId);
+    if (navMeta) {
+      setActiveLevel(navMeta.level);
+    }
+    setTransitionLabel(levelLabel);
+
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState(null, '', `#${sectionId}`);
+    }
+
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
 
-    gsap.fromTo(
-      '.about__avatar',
-      { y: 24, scale: 0.92, opacity: 0.4 },
+    if (navTimelineRef.current) {
+      navTimelineRef.current.kill();
+    }
+
+    const scrollOffsetY = sectionId === 'inicio' ? 0 : 72;
+
+    if (prefersReduced) {
+      gsap.set(window, {
+        scrollTo: { y: targetEl, offsetY: scrollOffsetY },
+      });
+      return;
+    }
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        ScrollTrigger.refresh();
+      },
+    });
+    navTimelineRef.current = tl;
+
+    // 1) Abertura rápida da transição HUD de fase
+    if (transitionRef.current && sweepRef.current && hudRef.current) {
+      tl.set(transitionRef.current, { autoAlpha: 1 })
+        .fromTo(
+          sweepRef.current,
+          { xPercent: -100 },
+          { xPercent: 100, duration: 0.52, ease: 'power2.inOut' },
+          0
+        )
+        .fromTo(
+          hudRef.current,
+          { scale: 0.88, opacity: 0, y: 8 },
+          { scale: 1, opacity: 1, y: 0, duration: 0.22, ease: 'back.out(1.6)' },
+          0.04
+        );
+    }
+
+    // 2) Scroll suave controlado por GSAP ScrollToPlugin até a seção
+    tl.to(
+      window,
       {
-        y: 0,
-        scale: 1,
-        opacity: 1,
-        duration: 0.75,
-        delay: 0.2,
-        ease: 'back.out(1.4)',
-      }
+        scrollTo: { y: targetEl, offsetY: scrollOffsetY, autoKill: true },
+        duration: 0.85,
+        ease: 'power3.inOut',
+      },
+      0.08
     );
+
+    // 3) Encerramento da transição HUD quando chega na seção
+    if (transitionRef.current && hudRef.current) {
+      tl.to(
+        hudRef.current,
+        { scale: 0.94, opacity: 0, y: -8, duration: 0.22, ease: 'power2.in' },
+        0.58
+      ).set(transitionRef.current, { autoAlpha: 0 }, 0.82);
+    }
+
+    // 4) Efeito de chegada na seção de destino
+    const levelBadge = targetEl.querySelector('.level-tag, .hero__game-year');
+    if (levelBadge) {
+      tl.fromTo(
+        levelBadge,
+        { scale: 1.14, opacity: 0.7 },
+        { scale: 1, opacity: 1, duration: 0.42, ease: 'back.out(1.8)' },
+        0.72
+      );
+    }
+
+    if (options.isStart) {
+      tl.fromTo(
+        '.about__avatar',
+        { y: 26, scale: 0.9, opacity: 0.4 },
+        { y: 0, scale: 1, opacity: 1, duration: 0.65, ease: 'back.out(1.5)' },
+        0.65
+      );
+    }
   });
 
   return (
@@ -428,10 +527,28 @@ export default function App() {
         Pular para o conteúdo principal
       </a>
 
-      <Navbar activeLevel={activeLevel} progressRef={progressRef} />
+      {/* Overlay leve da transição de fase ao navegar pelo menu */}
+      <div
+        ref={transitionRef}
+        className="stage-transition"
+        aria-hidden="true"
+      >
+        <div ref={sweepRef} className="stage-transition__sweep" />
+        <div ref={hudRef} className="stage-transition__hud">
+          <span className="stage-transition__dot" />
+          <span>{transitionLabel}</span>
+        </div>
+      </div>
+
+      <Navbar
+        activeLevel={activeLevel}
+        activeSection={activeSection}
+        onNavigate={navigateToSection}
+        progressRef={progressRef}
+      />
 
       <main id="conteudo-principal">
-        <Hero onStartClick={handleStartClick} />
+        <Hero onNavigate={navigateToSection} />
         <AboutPlayer />
         <ExperienceTimeline />
         <EducationJourney />
@@ -440,7 +557,7 @@ export default function App() {
         <CertificatesSection items={certificates} />
         <EventsTimeline items={events} />
         <ProjectsSection onLoaded={handleProjectsLoaded} />
-        <ContactSection />
+        <ContactSection onNavigate={navigateToSection} />
       </main>
     </div>
   );
