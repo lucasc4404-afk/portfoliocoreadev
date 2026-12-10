@@ -1,0 +1,40 @@
+{
+  "curso": "Redes de Computadores ou Análise e Desenvolvimento de Sistemas (ADS)",
+  "ondeEstudar": "Senac ou FATEC",
+  "inicioPrevisto": "",
+  "areaAtuacao": "Desenvolvimento e Engenharia de Prompt",
+  "estudandoAgora": "Cursos no Senai",
+  "idiomas": "Inglês e Espanhol — nível básico",
+  "interesses": ["IA generativa", "IoT", "Segurança de redes"],
+  "metas12Meses": [
+    "Melhorar inglês e espanhol"
+  ],
+  "certificacoesDesejadas": [],
+  "roteiro": [
+    {
+      "titulo": "Base em IoT, Redes e Segurança",
+      "detalhe": "2º ano com Técnico em IoT e cursos de Redes e Ameaças Cibernéticas no Senac Nações Unidas.",
+      "status": "concluido"
+    },
+    {
+      "titulo": "3º ano do Ensino Médio & Cursos no Senai",
+      "detalhe": "Concluindo o ensino médio no Colégio Oliveira Guimarães enquanto aprofunda estudos no Senai.",
+      "status": "em_andamento"
+    },
+    {
+      "titulo": "Evolução em Inglês e Espanhol",
+      "detalhe": "Meta para os próximos 12 meses a partir do nível básico atual.",
+      "status": "em_andamento"
+    },
+    {
+      "titulo": "Primeira oportunidade em Tecnologia",
+      "detalhe": "Atuação como jovem aprendiz ou iniciante em desenvolvimento e engenharia de prompt.",
+      "status": "planejado"
+    },
+    {
+      "titulo": "Graduação em Redes ou ADS",
+      "detalhe": "Ingresso previsto no Senac ou na FATEC.",
+      "status": "planejado"
+    }
+  ]
+}
